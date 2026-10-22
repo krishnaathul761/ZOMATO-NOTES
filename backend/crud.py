@@ -1,3 +1,4 @@
+from auth_utils import hash_password
 from typing import Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import text
@@ -13,7 +14,7 @@ def create_user(db: Session, user: UserCreate) -> User:
     db_user = User(
         name=user.name,
         email=user.email,
-        password=user.password,
+        password=hash_password(user.password),
     )
     db.add(db_user)
     db.commit()

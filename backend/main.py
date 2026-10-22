@@ -20,6 +20,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 import crud
+from auth_utils import hash_password, verify_password
 import models
 import schemas
 from database import engine, get_db
@@ -118,7 +119,7 @@ def login(payload: dict, db: Session = Depends(get_db)):
     """
     Authenticate an author by email + password.
     Returns the user object on success, 401 on wrong credentials.
-    Note: passwords are stored as plaintext (demo only — not production practice).
+    Passwords are cryptographically hashed using bcrypt with salt.
     """
     email    = payload.get("email", "").strip().lower()
     password = payload.get("password", "")
@@ -127,7 +128,7 @@ def login(payload: dict, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail="Email and password are required")
 
     user = crud.get_user_by_email(db, email)
-    if not user or user.password != password:
+    if not user or not verify_password(password, user.password):
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     return {"id": user.id, "name": user.name, "email": user.email}
@@ -146,7 +147,7 @@ def update_user(user_id: int, payload: dict, db: Session = Depends(get_db)):
     user = crud.get_user(db, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-    if user.password != current_password:
+    if not verify_password(current_password, user.password):
         raise HTTPException(status_code=401, detail="Current password is incorrect")
     if not new_name and not new_password:
         raise HTTPException(status_code=400, detail="Provide name or new_password to update")
@@ -157,7 +158,7 @@ def update_user(user_id: int, payload: dict, db: Session = Depends(get_db)):
     if new_password:
         if len(new_password) < 8:
             raise HTTPException(status_code=422, detail="Password must be at least 8 characters")
-        user.password = new_password
+        user.password = hash_password(new_password)
     db.commit()
     db.refresh(user)
     return {"id": user.id, "name": user.name, "email": user.email}
@@ -173,7 +174,7 @@ def delete_user(user_id: int, payload: dict, db: Session = Depends(get_db)):
     user = crud.get_user(db, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-    if user.password != password:
+    if not verify_password(password, user.password):
         raise HTTPException(status_code=401, detail="Password is incorrect")
     db.delete(user)
     db.commit()

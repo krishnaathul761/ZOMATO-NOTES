@@ -437,5 +437,26 @@ class TestEdgeCasesAndSecurity(unittest.TestCase):
         self.assertEqual(fetched["content"], unicode_content)
 
 
+
+
+class TestAuthenticationSecurity(unittest.TestCase):
+    """Unit tests for bcrypt password hashing and verification in auth_utils.py"""
+
+    def test_bcrypt_hashing_and_verification(self):
+        from auth_utils import hash_password, verify_password
+        plain = "MySuperSecretPassword123"
+        hashed = hash_password(plain)
+        self.assertTrue(hashed.startswith("$2b$12$") or hashed.startswith("$2a$12$"))
+        self.assertNotEqual(plain, hashed)
+        self.assertTrue(verify_password(plain, hashed))
+        self.assertFalse(verify_password("WrongPassword123", hashed))
+
+    def test_legacy_plaintext_fallback(self):
+        from auth_utils import verify_password
+        legacy = "legacyDemoPass"
+        self.assertTrue(verify_password(legacy, legacy))
+        self.assertFalse(verify_password("wrong", legacy))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

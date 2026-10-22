@@ -1,4 +1,6 @@
-﻿# Zomato Notes -- On-Call Knowledge Base
+# Zomato Notes -- On-Call Knowledge Base
+
+[![CI](https://github.com/krishnaathul761/ZOMATO-NOTES/actions/workflows/ci.yml/badge.svg)](https://github.com/krishnaathul761/ZOMATO-NOTES/actions/workflows/ci.yml)
 
 >A capstone full-stack application built around an on-call support engineering knowledge-base use case.
 ZOMATO-NOTES is designed to help engineers capture, organize, search, and retrieve incident-related knowledge during and after on-call incidents.
