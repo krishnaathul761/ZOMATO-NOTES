@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import os
 import time
 from datetime import datetime
@@ -331,17 +331,20 @@ def lookup_note(
     db: Session = Depends(get_db),
 ):
     """
-    Phase 3 â€” Binary search for an exact title match.
-    DB is sorted ORDER BY title ASC at the SQL level.
+    Phase 3 — Binary search for a case-insensitive exact title match.
     algo=iterative (default) or algo=recursive.
     """
-    notes_ordered = db.query(models.Note).order_by(asc(models.Note.title)).all()
-    sorted_titles = [n.title for n in notes_ordered]
+    notes_ordered = sorted(
+        db.query(models.Note).all(),
+        key=lambda n: n.title.strip().lower(),
+    )
+    sorted_titles = [n.title.strip().lower() for n in notes_ordered]
+    target_title = title.strip().lower()
 
     if algo == "recursive":
-        idx = binary_search_recursive(sorted_titles, title, 0, len(sorted_titles) - 1)
+        idx = binary_search_recursive(sorted_titles, target_title, 0, len(sorted_titles) - 1)
     else:
-        idx = binary_search_iterative(sorted_titles, title)
+        idx = binary_search_iterative(sorted_titles, target_title)
 
     if idx == -1:
         return {"found": False, "message": f'No note with title "{title}"'}

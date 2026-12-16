@@ -357,6 +357,10 @@ class TestAPIIntegration(unittest.TestCase):
         self.assertEqual(lookup_resp.status_code, 200)
         self.assertTrue(lookup_resp.json()["found"])
 
+        lookup_ci_resp = self.client.get("/notes/lookup?title=redis memory spike&algo=recursive")
+        self.assertEqual(lookup_ci_resp.status_code, 200)
+        self.assertTrue(lookup_ci_resp.json()["found"])
+
         missing_lookup = self.client.get("/notes/lookup?title=NonExistentTitle")
         self.assertEqual(missing_lookup.status_code, 200)
         self.assertFalse(missing_lookup.json()["found"])
