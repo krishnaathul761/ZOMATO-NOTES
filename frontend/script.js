@@ -243,23 +243,27 @@ async function updateNote(id, patch) {
 // Module-level user map: { id -> name } — populated on init
 let userMap = {};
 
-async function fetchUsers() {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 45000, timeoutMsg = "Server is taking too long to respond (it may be waking up). Please try again.") {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 90000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(`${API_BASE}/users`, { signal: controller.signal });
-    clearTimeout(timeout);
-    if (!res.ok) throw new Error(`GET /users failed: ${res.status}`);
-    return res.json();
+    return await fetch(url, { ...options, signal: controller.signal });
   } catch (err) {
-    clearTimeout(timeout);
-    if (err.name === "AbortError") throw new Error("Users request timed out.");
+    if (err.name === "AbortError") throw new Error(timeoutMsg);
     throw err;
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
+async function fetchUsers() {
+  const res = await fetchWithTimeout(`${API_BASE}/users`, {}, 90000, "Users request timed out.");
+  if (!res.ok) throw new Error(`GET /users failed: ${res.status}`);
+  return res.json();
+}
+
 async function loginUser(email, password) {
-  const res = await fetch(`${API_BASE}/login`, {
+  const res = await fetchWithTimeout(`${API_BASE}/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
@@ -272,7 +276,7 @@ async function loginUser(email, password) {
 }
 
 async function createUser(name, email, password) {
-  const res = await fetch(`${API_BASE}/users`, {
+  const res = await fetchWithTimeout(`${API_BASE}/users`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, email, password }),
