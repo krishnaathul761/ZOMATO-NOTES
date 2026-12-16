@@ -8,7 +8,6 @@ All subsequent runs: fully offline, no API key required.
 Model is lazy-loaded on first use to keep startup memory low (Render free tier).
 """
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
@@ -17,10 +16,11 @@ MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 _model = None
 
 
-def _get_model() -> SentenceTransformer:
+def _get_model():
     """Return the cached model, loading it on first call."""
     global _model
     if _model is None:
+        from sentence_transformers import SentenceTransformer
         _model = SentenceTransformer(MODEL_NAME)
     return _model
 

@@ -1,10 +1,12 @@
-﻿/* ============================================================
+/* ============================================================
    ZOMATO NOTES — script.js  (all phases integrated)
    No onclick/onsubmit HTML attributes. No alert/confirm/prompt.
    ============================================================ */
 
 // ── Config ─────────────────────────────────────────────────
-const API_BASE    = "https://zomato-notes.onrender.com";
+const API_BASE    = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+  ? "http://127.0.0.1:8000"
+  : "https://zomato-notes.onrender.com";
 const X_TOKEN     = "zomato-dev-token";
 const CACHE_KEY   = "zomato_notes_cache";
 const USER_KEY    = "zomato_current_user";   // {id, name} stored in localStorage
